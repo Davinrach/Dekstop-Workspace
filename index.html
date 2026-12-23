@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="slate">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Custom Desktop Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Subtle ambient desktop background -->
+  <div class="wallpaper" aria-hidden="true">
+    <div class="wallpaper-glow glow-1"></div>
+    <div class="wallpaper-glow glow-2"></div>
+    <div class="wallpaper-grid"></div>
+  </div>
+
+  <!-- Main Desktop Canvas -->
+  <main id="desktop" class="desktop" aria-label="Area kerja desktop">
+    <!-- Jam Digital Widget -->
+    <section id="widget-clock" class="widget widget-clock" data-widget-id="clock" aria-label="Jam Digital">
+      <div class="widget-header" data-drag-handle>
+        <span class="widget-title">Jam Digital</span>
+        <div class="widget-actions">
+          <button type="button" class="icon-btn" id="toggle-clock-format" title="Ganti format 12/24 jam" aria-label="Ganti format 12 atau 24 jam">24H</button>
+          <button type="button" class="icon-btn" data-hide-widget="clock" title="Sembunyikan widget" aria-label="Sembunyikan jam digital">✕</button>
+        </div>
+      </div>
+      <div class="widget-body clock-body">
+        <div class="clock-time" id="clock-time">00:00:00</div>
+        <div class="clock-meta">
+          <span class="clock-period" id="clock-period"></span>
+          <span class="clock-date" id="clock-date">Rabu, 23 Desember 2026</span>
+        </div>
+      </div>
+      <div class="resize-handle" data-resize-handle aria-hidden="true"></div>
+    </section>
+
+    <!-- Kalender Widget -->
+    <section id="widget-calendar" class="widget widget-calendar" data-widget-id="calendar" aria-label="Kalender">
+      <div class="widget-header" data-drag-handle>
+        <span class="widget-title">Kalender</span>
+        <div class="widget-actions">
+          <button type="button" class="icon-btn" id="cal-today" title="Kembali ke bulan ini">Hari ini</button>
+          <button type="button" class="icon-btn" data-hide-widget="calendar" title="Sembunyikan widget" aria-label="Sembunyikan kalender">✕</button>
+        </div>
+      </div>
+      <div class="widget-body calendar-body">
+        <div class="calendar-nav">
+          <button type="button" class="cal-btn" id="cal-prev" aria-label="Bulan sebelumnya">‹</button>
+          <h2 class="cal-month-label" id="cal-month-label">Desember 2026</h2>
+          <button type="button" class="cal-btn" id="cal-next" aria-label="Bulan berikutnya">›</button>
+        </div>
+        <div class="calendar-weekdays">
+          <span>Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>
+        </div>
+        <div class="calendar-grid" id="calendar-grid"></div>
+      </div>
+      <div class="resize-handle" data-resize-handle aria-hidden="true"></div>
+    </section>
+
+    <!-- To-do List Widget -->
+    <section id="widget-todo" class="widget widget-todo" data-widget-id="todo" aria-label="Daftar Tugas">
+      <div class="widget-header" data-drag-handle>
+        <span class="widget-title">Daftar Tugas</span>
+        <div class="widget-actions">
+          <span class="todo-badge" id="todo-summary">0/0</span>
+          <button type="button" class="icon-btn" data-hide-widget="todo" title="Sembunyikan widget" aria-label="Sembunyikan daftar tugas">✕</button>
+        </div>
+      </div>
+      <div class="widget-body todo-body">
+        <form class="todo-form" id="todo-form">
+          <input type="text" id="todo-input" placeholder="Tambah tugas baru..." autocomplete="off" aria-label="Nama tugas baru">
+          <button type="submit" class="btn-primary btn-sm" aria-label="Tambah tugas">+</button>
+        </form>
+        <ul class="todo-list" id="todo-list" aria-live="polite"></ul>
+        <div class="todo-empty" id="todo-empty" hidden>Belum ada tugas. Tambahkan satu di atas.</div>
+      </div>
+      <div class="resize-handle" data-resize-handle aria-hidden="true"></div>
+    </section>
+
+    <!-- Sticky Notes are rendered dynamically inside #desktop -->
+  </main>
+
+  <!-- Floating Bottom Dock / Taskbar -->
+  <nav class="dock" aria-label="Menu utama workspace">
+    <button type="button" class="dock-btn dock-btn-accent" id="btn-add-note">
+      <span class="dock-icon">＋</span>
+      <span>Catatan</span>
+    </button>
+    <div class="dock-divider" aria-hidden="true"></div>
+    <button type="button" class="dock-btn" id="btn-toggle-all" aria-pressed="false">
+      <span class="dock-icon" id="toggle-all-icon">◉</span>
+      <span id="toggle-all-label">Sembunyikan</span>
+    </button>
+    <button type="button" class="dock-btn" id="btn-open-settings">
+      <span class="dock-icon">⚙</span>
+      <span>Pengaturan</span>
+    </button>
+  </nav>
+
+  <!-- Settings Modal / Drawer -->
+  <div class="modal-backdrop" id="settings-backdrop" hidden>
+    <section class="settings-panel" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+      <header class="settings-header">
+        <h2 id="settings-title">Pengaturan Workspace</h2>
+        <button type="button" class="icon-btn" id="btn-close-settings" aria-label="Tutup pengaturan">✕</button>
+      </header>
+
+      <div class="settings-content">
+        <!-- Visibility -->
+        <div class="setting-group">
+          <h3 class="setting-label">Visibilitas Widget</h3>
+          <label class="toggle-row">
+            <span>Jam Digital</span>
+            <input type="checkbox" data-setting-visible="clock" checked>
+          </label>
+          <label class="toggle-row">
+            <span>Kalender</span>
+            <input type="checkbox" data-setting-visible="calendar" checked>
+          </label>
+          <label class="toggle-row">
+            <span>Daftar Tugas</span>
+            <input type="checkbox" data-setting-visible="todo" checked>
+          </label>
+          <label class="toggle-row">
+            <span>Semua Sticky Notes</span>
+            <input type="checkbox" id="setting-show-notes" checked>
+          </label>
+        </div>
+
+        <!-- Clock Format -->
+        <div class="setting-group">
+          <h3 class="setting-label">Format Jam</h3>
+          <div class="segmented-control">
+            <button type="button" class="seg-btn" data-clock-format="24">24 Jam</button>
+            <button type="button" class="seg-btn" data-clock-format="12">12 Jam</button>
+          </div>
+        </div>
+
+        <!-- Theme -->
+        <div class="setting-group">
+          <h3 class="setting-label">Tema Desktop</h3>
+          <div class="theme-grid">
+            <button type="button" class="theme-swatch" data-theme-option="slate">
+              <span class="swatch-dot swatch-slate"></span>
+              <span>Slate</span>
+            </button>
+            <button type="button" class="theme-swatch" data-theme-option="midnight">
+              <span class="swatch-dot swatch-midnight"></span>
+              <span>Midnight</span>
+            </button>
+            <button type="button" class="theme-swatch" data-theme-option="ocean">
+              <span class="swatch-dot swatch-ocean"></span>
+              <span>Ocean</span>
+            </button>
+            <button type="button" class="theme-swatch" data-theme-option="light">
+              <span class="swatch-dot swatch-light"></span>
+              <span>Light</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Opacity -->
+        <div class="setting-group">
+          <div class="setting-row-between">
+            <h3 class="setting-label">Transparansi Widget</h3>
+            <span class="setting-value" id="opacity-value">85%</span>
+          </div>
+          <input type="range" id="setting-opacity" min="45" max="100" step="1" value="85" aria-label="Transparansi widget">
+        </div>
+
+        <!-- Text Size -->
+        <div class="setting-group">
+          <h3 class="setting-label">Ukuran Teks</h3>
+          <div class="segmented-control">
+            <button type="button" class="seg-btn" data-font-size="sm">Kecil</button>
+            <button type="button" class="seg-btn" data-font-size="md">Normal</button>
+            <button type="button" class="seg-btn" data-font-size="lg">Besar</button>
+          </div>
+        </div>
+
+        <!-- Danger Zone -->
+        <div class="setting-group setting-group-border">
+          <h3 class="setting-label">Reset Data</h3>
+          <p class="setting-hint">Mengembalikan posisi, ukuran, pengaturan, dan data contoh ke kondisi awal.</p>
+          <button type="button" class="btn-danger" id="btn-reset-all">Reset ke Default</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Toast Notification (for Undo & Error alerts) -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toast-message"></span>
+    <button type="button" class="toast-undo" id="toast-undo" hidden>Urungkan</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
